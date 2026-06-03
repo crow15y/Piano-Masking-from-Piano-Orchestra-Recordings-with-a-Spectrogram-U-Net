@@ -1,0 +1,49 @@
+\section{Training and Hyperparameter Search}
+\subsection{Performance Debugging}
+Initially, background chunk loading was extremely slow because complete FLAC files were repeatedly decoded. Some individual background files required multiple seconds. After changing the loading pipeline to use metadata and efficient chunk extraction, typical piano chunks took around 0.01 seconds and background chunks around 0.02--0.12 seconds. This debugging part changed the project a lot because hyperparameter testing became practical.
+
+\subsection{Hyperparameter Testing}
+The biggest problem was hyperparameter testing. Running every possible setting for a long time would be computationally expensive, so I used a coarse-to-fine strategy. First, shorter experiments screened batch sizes, learning rates and initial filter counts at $512\times512$. Afterwards, learning rates close to the strongest region were compared, and finally four versus five U-Net blocks were tested under the same conditions.
+
+\begin{table}[t]
+\centering
+\caption{Final selected configuration.}
+\label{tab:finalconfig}
+\begin{tabular}{lr}
+\toprule
+Parameter & Value \\
+\midrule
+Sample rate & 22,050 Hz \\
+Chunk duration & 4.0 s \\
+STFT $n_{fft}$ & 1024 \\
+Hop length & 172 \\
+Spectrogram size & $512\times512$ \\
+Initial filters & 64 \\
+U-Net blocks & 5 \\
+Kernel size & $3\times3$ \\
+Activation & Leaky ReLU \\
+Dropout & 0.20 \\
+Loss & L1 \\
+Optimizer & Adam~\cite{kingma2015adam} \\
+Learning rate & $1.5\times10^{-4}$ \\
+Batch size & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Initial Final Training}
+The final model was initially trained with early stopping. The best checkpoint was saved whenever validation loss improved. This run reached its best validation loss of 0.109186 at epoch 34. After six consecutive epochs without a better value, training stopped at epoch 40. Peak allocated GPU memory was 25.88 GB on an NVIDIA A100-SXM4-40GB GPU.
+
+\subsection{Extended-Training Diagnostic}
+The initial stopping point still bothered me because the training and validation curves were noisy. To understand what happens after the first stopping point, I resumed training from the saved epoch-34 checkpoint and trained for 50 additional epochs with early stopping disabled. The optimizer state was restored as well, so this was a real continuation rather than a fresh run.
+
+Figure~\ref{fig:extendedtrainingcurve} shows the complete curve from epoch 1 to epoch 84. The vertical dashed line marks the original best checkpoint at epoch 34, and the dotted line marks the beginning of the extended diagnostic continuation at epoch 35. The training loss and synthetic validation loss both decrease overall, even though the values fluctuate from epoch to epoch. The lowest synthetic validation loss was 0.090706 at epoch 80. This is about 16.9\% lower than the initial best validation loss.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/extended_training_curve.pdf}
+\caption{Complete training and validation loss curve. The dashed vertical line marks the original epoch-34 checkpoint and the dotted vertical line marks the beginning of the 50-epoch extended diagnostic continuation. The synthetic validation loss continued to improve and reached its lowest value at epoch 80.}
+\label{fig:extendedtrainingcurve}
+\end{figure*}
+
+The complete curve is important because it does not show a simple classical overfitting pattern inside the synthetic validation setup. The validation loss still improves after epoch 34. However, this did not mean that the model became better on real piano-concerto recordings. The external PCD benchmark became worse after the longer training run, as discussed in Section~\ref{sec:extendedpcd}. Because of that, the epoch-80 checkpoint is kept as a diagnostic model rather than replacing the primary epoch-34 checkpoint.

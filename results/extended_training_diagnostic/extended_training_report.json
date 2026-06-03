@@ -1,0 +1,19 @@
+{
+    "original_best_model_path": "/content/drive/MyDrive/Deep_Learning_Music_Project_Saves/5) final_model_training_512x512/final_training_b64_blocks5_lrelu_l1_lr1.5e-04_bs16_512x512_20260601_183704/checkpoints/best_model.pt",
+    "diagnostic_output_dir": "/content/drive/MyDrive/Deep_Learning_Music_Project_Saves/extended_training_diagnostics/resume_best_checkpoint_plus_50_epochs_20260603_122915",
+    "resume_from_epoch": 34,
+    "original_best_validation_loss": 0.10918561726808548,
+    "additional_epochs": 50,
+    "first_extended_epoch": 35,
+    "last_extended_epoch": 84,
+    "early_stopping_enabled": false,
+    "lowest_validation_loss_observed_during_diagnostic": 0.09070577889680863,
+    "lowest_validation_loss_epoch": 80,
+    "total_diagnostic_seconds": 1892.2044558525085,
+    "peak_allocated_vram_gb": 25.883727073669434,
+    "continued_history_csv": "/content/drive/MyDrive/Deep_Learning_Music_Project_Saves/extended_training_diagnostics/resume_best_checkpoint_plus_50_epochs_20260603_122915/continued_50_epoch_history.csv",
+    "complete_history_csv": "/content/drive/MyDrive/Deep_Learning_Music_Project_Saves/extended_training_diagnostics/resume_best_checkpoint_plus_50_epochs_20260603_122915/complete_history_from_epoch_1_to_84.csv",
+    "plot_png": "/content/drive/MyDrive/Deep_Learning_Music_Project_Saves/extended_training_diagnostics/resume_best_checkpoint_plus_50_epochs_20260603_122915/extended_training_curve.png",
+    "plot_pdf": "/content/drive/MyDrive/Deep_Learning_Music_Project_Saves/extended_training_diagnostics/resume_best_checkpoint_plus_50_epochs_20260603_122915/extended_training_curve.pdf",
+    "final_extended_checkpoint": "/content/drive/MyDrive/Deep_Learning_Music_Project_Saves/extended_training_diagnostics/resume_best_checkpoint_plus_50_epochs_20260603_122915/checkpoints/final_extended_model.pt"
+}

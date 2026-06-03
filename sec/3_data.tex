@@ -1,0 +1,29 @@
+\section{Datasets and Synthetic Mixtures}
+\subsection{Training, Validation and Testing Sources}
+Three different dataset roles were used. MAESTRO provides solo piano recordings and contains about 200 hours of virtuosic piano performances~\cite{hawthorne2018maestro,maestroWebsite}. The Spheres Dataset provides multitrack orchestral recordings and isolated stems for classical music source-separation research~\cite{spheresZenodo,spheresPaper}. URMP provides separately recorded multi-instrument tracks and was used for validation backgrounds~\cite{li2017urmp}. PCD contains matched piano and orchestral tracks from piano concerto excerpts and was kept external for the final test~\cite{ozer2023pcd}.
+
+\begin{table}[t]
+\centering
+\caption{Dataset roles used in the project.}
+\label{tab:datasets}
+\begin{tabular}{lll}
+\toprule
+Dataset & Role & Main content \\
+\midrule
+MAESTRO & Train/val piano & Solo piano \\
+Spheres & Training background & Orchestral stems \\
+URMP & Validation background & Instrument stems \\
+PCD & External test & Piano + orchestra \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dynamic Mixture Creation}
+Instead of generating every mixture beforehand and wasting storage, the program creates them dynamically. Each sample is a random four-second chunk at 22.05 kHz, so it contains 88,200 waveform values. The piano is selected from MAESTRO and the background is selected from orchestral stems. At most one piano track is used because the intended case is a piano concerto with one solo piano.
+
+The orchestral background is not sampled uniformly. String instruments are selected more often because strings appear with the piano frequently. Also, in 30\% of the cases the mixer deliberately creates a denser string section with two to four string stems and optionally zero to two additional non-string stems. The time selection is aligned inside the generated four-second background so that the section is not only a collection of unrelated sounds.
+
+\subsection{Preprocessing and Augmentation}
+All loaded tracks are converted into mono, resampled to 22.05 kHz and represented as float32 waveforms. After mixing, pair-wise peak normalization prevents clipping. The training augmentation tries to mimic different recording environments with hand-made filters. It includes gain changes, equalization, high-pass and low-pass filtering, simulated room reflections and Gaussian noise. The tier probabilities are 35\% pro, 40\% high, 20\% medium and 5\% low. Pro means that the signal is not degraded.
+
+The validation recipes are deterministic. This is important because if validation mixtures randomly change every epoch, it becomes harder to know whether a model actually improved or only received an easier evaluation sample.

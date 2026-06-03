@@ -1,0 +1,3 @@
+condition,total_chunks,active_piano_chunks,silent_piano_chunks,mean_spectrogram_l1,median_spectrogram_l1,mean_mixture_si_sdr_db,mean_masked_piano_si_sdr_db,median_masked_piano_si_sdr_db,std_masked_piano_si_sdr_db,mean_si_sdr_improvement_db,median_si_sdr_improvement_db,mean_silent_target_masked_rms
+dry,243.0,243.0,0.0,0.1062632155098756,0.0898125618696212,3.777204570824227,0.6574629505199415,2.5311899185180664,8.776281600306177,-3.119741620304285,-0.6549322605133057,
+reverb,243.0,243.0,0.0,0.1276459391477974,0.1104057356715202,3.062971362560497,-1.52739291975405,0.4031341671943664,8.622109496116897,-4.590364282314547,-1.97354793548584,

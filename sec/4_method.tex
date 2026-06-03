@@ -1,0 +1,25 @@
+\section{Model Architecture}
+The model is a spectrogram U-Net mask estimator. Its input is a $512\times512$ log-magnitude spectrogram. The loss and reconstruction still use linear magnitude values, because the predicted mask has to multiply the original mixture magnitude.
+
+The encoder repeatedly applies convolution blocks and strided convolution downsampling. Each convolution block contains two same-padded $3\times3$ convolutions with batch normalization and Leaky ReLU. As the spatial resolution decreases, the number of feature maps increases. The bottleneck applies another convolution block and dropout. The decoder uses transposed convolutions and skip connections to return to the original spectrogram dimensions. The final $1\times1$ convolution and sigmoid function produce one $512\times512$ mask.
+
+\begin{figure}[t]
+\centering
+\setlength{\fboxsep}{4pt}
+\fbox{\begin{minipage}{0.93\linewidth}
+\centering
+Mixture waveform\\
+$\downarrow$ STFT and $\log(1+|X|)$\\
+$512\times512$ mixture spectrogram\\
+$\downarrow$ encoder + bottleneck + decoder\\
+soft piano mask $M_\theta(X)$\\
+$\downarrow$ element-wise multiplication\\
+masked piano magnitude $\hat{P}=M_\theta(X)\odot |X|$\\
+$\downarrow$ mixture phase + inverse STFT\\
+piano-focused waveform
+\end{minipage}}
+\caption{Main logic of the implemented piano-mask model.}
+\label{fig:pipeline}
+\end{figure}
+
+The final model contains 56,804,161 trainable parameters. The model is large, but most training VRAM was not used only by the weights. High-resolution feature maps, skip connections, gradients and Adam optimizer states also consume memory.

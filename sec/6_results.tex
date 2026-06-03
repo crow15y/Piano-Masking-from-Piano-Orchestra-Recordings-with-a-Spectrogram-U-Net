@@ -1,0 +1,82 @@
+\section{External PCD Evaluation}
+The primary external test used PCD without adding my own augmentation tiers. PCD already gives matched piano and orchestra tracks in dry and reverberant conditions. Each of the 81 excerpts was divided into three non-overlapping four-second chunks. Therefore, 243 chunks were evaluated per condition and 486 chunks in total.
+
+\begin{table}[t]
+\centering
+\caption{Primary external PCD results for the epoch-34 checkpoint. Positive SI-SDR improvement means that masking improved the signal compared with using the mixture directly.}
+\label{tab:pcdcondition}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Condition & L1 & Mix SI-SDR & Mask SI-SDR & $\Delta$ SI-SDR \\
+\midrule
+Dry & 0.0942 & 3.78 & 3.31 & -0.47 \\
+Reverb & 0.1113 & 3.06 & 1.41 & -1.66 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The results are mixed. For dry recordings, the mean SI-SDR improvement is -0.47 dB, but the median improvement is +0.36 dB. This means the model improves many ordinary chunks slightly, but some severe failures pull the average downward. For reverberant recordings, the mean improvement decreases to -1.66 dB and the median also becomes slightly negative (-0.21 dB). Reverberation clearly makes the problem harder.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/pcd_condition_sisdr.pdf}
+\caption{Mean and median SI-SDR improvement of the primary epoch-34 model on the external PCD benchmark.}
+\label{fig:pcdcondition}
+\end{figure}
+
+Room-level analysis is also important. The dry R1 condition achieved a mean improvement of +4.29 dB, while dry R2 achieved -4.54 dB. In the reverberant case, R1 stayed positive at +3.27 dB, while R2 decreased to -6.44 dB. This suggests a domain-generalization problem: the model is useful in some acoustic conditions but not stable in every recording environment.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/pcd_room_sisdr.pdf}
+\caption{Mean SI-SDR improvement of the primary epoch-34 model grouped by PCD room.}
+\label{fig:pcdroom}
+\end{figure}
+
+\subsection{Post-hoc Extended-Training Comparison}
+\label{sec:extendedpcd}
+After the primary benchmark had already been inspected, I ran a diagnostic comparison with the epoch-80 checkpoint. The epoch-80 model had a lower synthetic validation loss, but it generalized worse on PCD. This comparison is post-hoc: it is included to understand the limitation of the training setup, not to repeatedly tune the model on the external test set.
+
+\begin{table}[t]
+\centering
+\caption{Primary epoch-34 model versus post-hoc epoch-80 diagnostic model. Lower L1 is better; higher SI-SDR improvement is better.}
+\label{tab:checkpointcomparison}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrr}
+\toprule
+Metric & Condition & Epoch 34 & Epoch 80 \\
+\midrule
+Synthetic validation L1 & -- & 0.1092 & 0.0907 \\
+PCD mean L1 & Dry & 0.0942 & 0.1063 \\
+PCD mean L1 & Reverb & 0.1113 & 0.1276 \\
+PCD mean $\Delta$ SI-SDR & Dry & -0.47 & -3.12 \\
+PCD mean $\Delta$ SI-SDR & Reverb & -1.66 & -4.59 \\
+PCD median $\Delta$ SI-SDR & Dry & +0.36 & -0.65 \\
+PCD median $\Delta$ SI-SDR & Reverb & -0.21 & -1.97 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/pcd_checkpoint_comparison.pdf}
+\caption{External PCD mean SI-SDR improvement became worse after the extended-training diagnostic, even though synthetic validation loss improved.}
+\label{fig:pcdcheckpointcomparison}
+\end{figure}
+
+This is the domain gap problem. Figure~\ref{fig:extendedtrainingcurve} shows that the epoch-80 model became better according to synthetic validation loss. However, the external PCD results became worse. This means that the synthetic validation distribution was useful for making consistent comparisons, but it did not fully represent real piano-concerto recordings. The model became better at our synthetic separation game without becoming better at every real recording environment.
+
+The room-level results support the same conclusion. For the epoch-80 model, dry R2 decreased to -10.34 dB and reverberant R2 decreased to -11.84 dB. The problem is not only whether the network can reduce validation loss. The training and validation distributions do not completely represent concert halls, microphone placement, natural orchestra balance and shared reverberation.
+
+\subsection{Qualitative Listening}
+The training-sample listening outputs were usually better than I expected. Background instruments can still be heard, but they are often much lower. One silent-piano training example also produced an almost silent masked-piano prediction, which shows that the model is not only passing the mixture through.
+
+External PCD samples reveal a trade-off. The mask can reduce orchestral energy strongly, but sometimes it removes piano energy too. The result can sound cleaner while objective SI-SDR becomes worse. Figure~\ref{fig:qualspec} shows one exported comparison.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/qualitative_spectrograms.pdf}
+\caption{Spectrograms of one exported qualitative example: mixture, target piano, masked piano and residual orchestra.}
+\label{fig:qualspec}
+\end{figure}

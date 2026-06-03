@@ -1,0 +1,12 @@
+\section{Background}
+\subsection{Waveform, STFT and Spectrogram}
+A waveform is the digital representation of change in air pressure over time. To make the waveform easier for a convolutional neural network, I use the Short-Time Fourier Transform (STFT). The standard Fourier Transform tells which frequencies existed in a complete signal, but it does not tell when they happened. STFT chops the audio into overlapping windows and stacks the frequency representations side-by-side.
+
+The STFT produces complex values. Their magnitude describes how strong a frequency is, and their phase describes timing. The network in this project only predicts a magnitude mask. For listening tests, the predicted magnitude is combined with the original mixture phase and converted back into waveform with inverse STFT. This decision is practical but it is also a limitation because some orchestra information remains inside the mixture phase.
+
+\subsection{Masking Logic}
+Let $X$ be the mixture magnitude spectrogram and $M_\theta(X)$ be the mask predicted by the model. The masked piano magnitude is
+\begin{equation}
+\hat{P} = M_\theta(X) \odot X,
+\end{equation}
+where $\odot$ is element-wise multiplication. A sigmoid layer constrains the mask between zero and one. A value close to one means that a time-frequency position probably belongs to piano, and a value close to zero means that it should be suppressed.

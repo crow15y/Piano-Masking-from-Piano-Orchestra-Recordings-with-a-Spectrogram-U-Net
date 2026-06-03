@@ -1,0 +1,6 @@
+\section{Introduction}
+Humans can understand music with using different components such as dynamics, tonal perception, timbre and melody. In a complex piece like Rachmaninoff Piano Concerto No. 2, many instruments can play different notes with different dynamics concurrently. If we want to understand which notes belong to which instrument, extracting only a note matrix is not enough. We first need to isolate the instruments.
+
+This project focuses only on the first and most important step: masking piano from a piano--orchestra recording. The input is a mixture waveform and the expected output is a piano-focused waveform. I used a U-Net because the problem can be represented as spectrogram masking. U-Net was originally designed for biomedical image segmentation, with a contracting path and a symmetric expanding path~\cite{ronneberger2015unet}. In this project, the segmented object is not a medical region. It is the piano energy inside a time-frequency representation.
+
+The difficult part is data. Random orchestra recordings from the web generally do not contain an isolated piano target. Therefore, I used clean isolated stems as controllable building blocks and tried to mimic real-life recording environments with augmentation. In my opinion the most crucial thing in this model is the creation of the synthetic data.

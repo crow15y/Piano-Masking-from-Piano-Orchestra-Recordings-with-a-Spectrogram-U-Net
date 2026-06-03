@@ -1,0 +1,3 @@
+condition,epoch34_primary_mean_spectrogram_l1,epoch80_diagnostic_mean_spectrogram_l1,epoch34_primary_mean_si_sdr_improvement_db,epoch80_diagnostic_mean_si_sdr_improvement_db,epoch34_primary_median_si_sdr_improvement_db,epoch80_diagnostic_median_si_sdr_improvement_db
+dry,0.09416588903079,0.1062632155098756,-0.4656207099587583,-3.119741620304285,0.356201171875,-0.6549322605133057
+reverb,0.1112928201325636,0.1276459391477974,-1.6572056209798829,-4.590364282314547,-0.21270751953125,-1.97354793548584
